@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FenImprese Bologna — Podcast Prospects</title>
+<style>
+  :root {
+    --blu: #1a1a2e;
+    --rosso: #e63946;
+    --verde: #2d6a4f;
+    --verde-bg: #d8f3dc;
+    --giallo: #856404;
+    --giallo-bg: #fff3cd;
+    --grigio: #6c757d;
+    --bg: #f4f3f0;
+    --card: #ffffff;
+    --border: #e0ddd8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: #1a1a1a; }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--blu);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header-left h1 { font-size: 1.05rem; font-weight: 700; }
+  .header-left p { font-size: .78rem; opacity: .65; margin-top: 3px; }
+  .header-stats { display: flex; gap: 10px; }
+  .stat { text-align: center; background: rgba(255,255,255,.1); border-radius: 8px; padding: 7px 12px; }
+  .stat .n { font-size: 1.2rem; font-weight: 800; }
+  .stat .l { font-size: .62rem; opacity: .7; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ── LISTA ── */
+  #view-lista { max-width: 1000px; margin: 20px auto; padding: 0 12px 60px; }
+  .filtri { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .filtri select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+    font-size: .83rem; background: var(--card); color: #333; flex: 1; min-width: 0;
+  }
+  .filtri label { font-size: .82rem; color: var(--grigio); }
+
+  /* Tabella desktop */
+  .table-wrap { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--blu); color: #fff; }
+  thead th { padding: 12px 14px; font-size: .73rem; text-transform: uppercase; letter-spacing: .6px; text-align: left; font-weight: 600; }
+  tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f0eeea; }
+  tbody tr:active { background: #e8e4de; }
+  td { padding: 12px 14px; font-size: .88rem; vertical-align: middle; }
+  td.nome { font-weight: 600; color: var(--blu); }
+  td.voto { font-weight: 700; }
+  td.rec { color: var(--grigio); font-size: .82rem; }
+  /* Nascondi colonne meno importanti su mobile */
+  @media(max-width:640px) {
+    thead th.hide-mob, td.hide-mob { display: none; }
+    td { padding: 13px 12px; }
+    td.nome { font-size: .95rem; }
+  }
+
+  /* Cards mobile per la lista (sotto 480px) */
+  @media(max-width:480px) {
+    .table-wrap { background: transparent; box-shadow: none; border-radius: 0; }
+    table, thead, tbody, tr, td, th { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr {
+      background: var(--card);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.07);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      position: relative;
+    }
+    td { padding: 2px 0; border: none; font-size: .9rem; }
+    td.nome { font-size: 1rem; padding-bottom: 6px; padding-right: 60px; }
+    td.voto { display: inline-block; width: auto; }
+    td.rec  { display: inline-block; width: auto; padding-left: 8px; }
+    td.hide-mob { display: none; }
+    td.mail-cell { padding-top: 8px; }
+    td.num { position: absolute; top: 14px; right: 14px; color: #bbb; font-size: .78rem; }
+  }
+
+  .badge-pod { display: inline-block; border-radius: 5px; padding: 3px 9px; font-size: .72rem; font-weight: 700; }
+  .alta  { background: #d4edda; color: #155724; }
+  .media { background: #fff3cd; color: #856404; }
+  .bassa { background: #f8d7da; color: #721c24; }
+
+  .badge-mail { display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; padding: 3px 9px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+  .mail-no  { background: #e9ecef; color: #495057; }
+  .mail-si  { background: var(--verde-bg); color: var(--verde); }
+
+  /* ── DETTAGLIO ── */
+  #view-dettaglio { display: none; max-width: 860px; margin: 0 auto; padding: 0 12px 60px; }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: none; color: var(--blu); font-size: .92rem;
+    font-weight: 600; cursor: pointer; padding: 16px 0 10px; text-decoration: underline;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .det-card { background: var(--card); border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.08); overflow: hidden; }
+  .det-header {
+    background: var(--blu); color: #fff; padding: 18px 20px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .det-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .det-header .sub { font-size: .76rem; opacity: .65; margin-top: 4px; }
+  .det-score { flex-shrink: 0; background: rgba(255,255,255,.12); border-radius: 10px; padding: 9px 14px; text-align: center; }
+  .det-score .s { font-size: 1.1rem; font-weight: 800; }
+  .det-score .r { font-size: .68rem; opacity: .7; margin-top: 2px; }
+  .det-body { padding: 18px 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  @media(max-width:560px){ .grid2 { grid-template-columns: 1fr; } }
+  .campo { margin-bottom: 14px; }
+  .campo label { display: block; font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: #999; margin-bottom: 3px; }
+  .campo p, .campo a { font-size: .9rem; line-height: 1.5; color: #222; }
+  .campo a { color: var(--blu); word-break: break-all; }
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .social-tag { display: inline-block; background: #eef2ff; color: #3730a3; border-radius: 5px; padding: 2px 8px; font-size: .73rem; font-weight: 600; margin: 0 3px 5px 0; }
+
+  /* ── BOX MAIL INVIATA ── */
+  .mail-status-box {
+    margin-top: 20px; border-radius: 10px; border: 2px solid var(--border);
+    padding: 16px 18px; background: #fafafa;
+  }
+  .mail-status-box.inviata { border-color: #52b788; background: #f0faf4; }
+  .mail-status-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #888; margin-bottom: 12px; }
+  .mail-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mail-row label { font-size: .85rem; color: #555; white-space: nowrap; }
+  .btn-mail-inviata {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--verde); color: #fff; border: none; border-radius: 9px;
+    padding: 11px 20px; font-size: .88rem; font-weight: 700; cursor: pointer;
+    transition: background .2s; width: 100%; justify-content: center; margin-top: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media(min-width:480px){ .btn-mail-inviata { width: auto; margin-top: 0; } }
+  .btn-mail-inviata:hover { background: #1b5e3b; }
+  .btn-mail-annulla {
+    background: none; border: 1px solid #ccc; color: #666; border-radius: 7px;
+    padding: 8px 16px; font-size: .82rem; cursor: pointer; transition: all .2s; margin-top: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-mail-annulla:hover { background: #f8d7da; border-color: #e63946; color: #c0392b; }
+  input[type="date"] {
+    padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px;
+    font-size: .9rem; color: #333; background: #fff; width: 100%;
+  }
+  @media(min-width:480px){ input[type="date"] { width: auto; } }
+  .mail-confermata { font-size: .9rem; color: var(--verde); font-weight: 600; }
+  .mail-confermata span { color: #555; font-weight: 400; }
+
+  /* ── EMAIL BOX ── */
+  .btn-email {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--rosso); color: #fff; border: none; border-radius: 9px;
+    padding: 13px 20px; font-size: .92rem; font-weight: 600; cursor: pointer; margin-top: 18px;
+    transition: background .2s; width: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media(min-width:480px){ .btn-email { width: auto; } }
+  .btn-email:hover { background: #c1121f; }
+  .email-box { display: none; margin-top: 14px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 10px; padding: 16px 18px; }
+  .email-box.visible { display: block; }
+  .email-box pre { white-space: pre-wrap; font-family: 'Segoe UI', system-ui, sans-serif; font-size: .84rem; line-height: 1.65; color: #333; overflow-x: auto; }
+  .email-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-copia, .btn-mailto {
+    flex: 1; padding: 11px 16px; border-radius: 8px; font-size: .86rem;
+    font-weight: 600; cursor: pointer; border: none; transition: background .2s;
+    text-align: center; -webkit-tap-highlight-color: transparent;
+  }
+  .btn-copia  { background: var(--blu); color: #fff; }
+  .btn-copia:hover  { background: #2d2d4e; }
+  .btn-mailto { background: #4a90d9; color: #fff; }
+  .btn-mailto:hover { background: #2c6fad; }
+  @media(min-width:480px){ .btn-copia, .btn-mailto { flex: none; } }
+  .copiato { background: #198754 !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>🎙 FenImprese Bologna — Fenomenale Podcast</h1>
+    <p>Ristoranti &amp; Trattorie · Bologna · Gruppo 1</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat"><div class="n" id="stat-tot">10</div><div class="l">attività</div></div>
+    <div class="stat"><div class="n" id="stat-inv">0</div><div class="l">mail inviate</div></div>
+    <div class="stat"><div class="n" id="stat-da">10</div><div class="l">da contattare</div></div>
+  </div>
+</header>
+
+<!-- ═══ VISTA LISTA ═══ -->
+<div id="view-lista">
+  <div class="filtri">
+    <label>Mostra:</label>
+    <select id="filtro-stato" onchange="renderLista()">
+      <option value="tutti">Tutte</option>
+      <option value="no">Solo da contattare</option>
+      <option value="si">Solo mail inviate</option>
+    </select>
+    <select id="filtro-pod" onchange="renderLista()">
+      <option value="tutti">Qualsiasi predisposizione</option>
+      <option value="Alta">Solo Alta</option>
+      <option value="Media">Solo Media</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th class="hide-mob">#</th>
+        <th>Nome</th>
+        <th class="hide-mob">Categoria</th>
+        <th>Voto</th>
+        <th class="hide-mob">Recensioni</th>
+        <th>Podcast</th>
+        <th>Mail</th>
+      </tr>
+    </thead>
+    <tbody id="lista-body"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ═══ VISTA DETTAGLIO ═══ -->
+<div id="view-dettaglio">
+  <button class="btn-back" onclick="mostraLista()">← Torna all'elenco</button>
+  <div class="det-card">
+    <div class="det-header">
+      <div>
+        <h2 id="d-nome"></h2>
+        <div class="sub" id="d-cat"></div>
+      </div>
+      <div class="det-score">
+        <div class="s" id="d-voto"></div>
+        <div class="r" id="d-rec"></div>
+      </div>
+    </div>
+    <div class="det-body">
+      <div class="grid2">
+        <div>
+          <div class="campo"><label>Indirizzo</label><p id="d-ind"></p></div>
+          <div class="campo"><label>Telefono</label><p id="d-tel"></p></div>
+          <div class="campo"><label>Sito web</label><p><a id="d-web" href="#" target="_blank"></a></p></div>
+          <div class="campo"><label>Email</label><p id="d-email"></p></div>
+        </div>
+        <div>
+          <div class="campo"><label>Social media</label><div id="d-social"></div></div>
+          <div class="campo"><label>Titolare</label><p id="d-tit"></p></div>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="campo"><label>Di cosa si occupa</label><p id="d-desc"></p></div>
+      <div class="campo" style="margin-top:14px">
+        <label>Predisposizione al podcast</label>
+        <div style="margin-top:6px">
+          <span class="badge-pod" id="d-pod-badge"></span>
+          <p id="d-pod-note" style="margin-top:8px;font-size:.85rem;color:#444;line-height:1.5"></p>
+        </div>
+      </div>
+      <hr class="div">
+
+      <!-- BOX STATO MAIL -->
+      <div class="mail-status-box" id="mail-box">
+        <div class="mail-status-title">📬 Stato invio mail</div>
+        <div id="mail-non-inviata">
+          <div class="mail-row">
+            <span style="font-size:.85rem;color:#666">Data invio:</span>
+            <input type="date" id="mail-data" />
+            <button class="btn-mail-inviata" onclick="segnaInviata()">✅ Segna come inviata</button>
+          </div>
+        </div>
+        <div id="mail-gia-inviata" style="display:none">
+          <div class="mail-confermata">✅ Mail inviata il <span id="mail-data-display"></span></div>
+          <button class="btn-mail-annulla" onclick="annullaInvio()" style="margin-top:10px">↩ Annulla</button>
+        </div>
+      </div>
+
+      <!-- EMAIL -->
+      <button class="btn-email" onclick="toggleEmail(this)">✉️ Vedi email d'invito</button>
+      <div class="email-box" id="email-det">
+        <pre id="email-testo"></pre>
+        <div class="email-actions">
+          <button class="btn-copia" onclick="copiaEmail()">📋 Copia</button>
+          <button class="btn-mailto" onclick="apriPosta()">📨 Apri in posta</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATI
+// ═══════════════════════════════════════════════════════════
+const ATTIVITA = [
+  {
+    id: "sfoglia-rina",
+    nome: "Sfoglia Rina",
+    cat: "Pasta artigianale · dal 1963",
+    voto: 4.5,
+    rec: 10557,
+    ind: "Via Castiglione, 5/b — Bologna",
+    tel: "+39 051 991 1710",
+    web: "http://www.sfogliarina.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> @sfoglia.rina · 30K follower · 1.315 post<br><span class="social-tag">👍 Facebook</span> /sfogliarina · 11K like<br><em style="font-size:.81rem;color:#555">Instagram molto attivo: contenuti quotidiani su pasta, preparazioni e dietro le quinte. Storytelling visivo forte.</em>`,
+    titolare: "Da verificare (non emerge chiaramente dai social)",
+    desc: "Storico laboratorio-ristorante di pasta fresca artigianale bolognese dal 1963. Vendono e servono tagliatelle, tortellini e sfoglie con ingredienti locali. Aperto tutti i giorni.",
+    pod: "Alta",
+    pod_note: "Storytelling visivo fortissimo (30K follower IG), storia di 60 anni, prodotto iconico. Ottimi contenuti video già presenti.",
+    email_oggetto: "Un invito da Fenomenale Podcast — la storia di Sfoglia Rina merita di essere raccontata",
+    email_corpo: `Oggetto: Un invito da Fenomenale Podcast — la storia di Sfoglia Rina merita di essere raccontata
+
+Gentile team di Sfoglia Rina,
+
+mi chiamo Marco Abbruzzese, sono il creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Seguo con ammirazione il vostro percorso: quasi 10.600 recensioni su Google, 30.000 follower su Instagram e una storia che parte dal 1963. Non molti a Bologna possono dire di aver tramandato l'arte della sfoglia per più di sessant'anni.
+
+Proprio per questo vi scrivo: vorrei invitarvi a una puntata gratuita di Fenomenale Podcast, 15 minuti dedicati interamente a voi, alla vostra storia e al valore che date ogni giorno alla tradizione culinaria bolognese. Nessun costo, nessuna vendita — solo spazio per raccontarvi.
+
+Se vi fa piacere, possiamo concordare una data comoda in base ai vostri ritmi.
+
+A presto,
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "osteria-orsa",
+    nome: "Osteria dell'Orsa",
+    cat: "Trattoria storica · dal 1979",
+    voto: 4.2,
+    rec: 18838,
+    ind: "Via Mentana, 1f — Bologna",
+    tel: "+39 051 231576",
+    web: "http://www.osteriadellorsa.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> @osteria_dellorsa · 11K follower · 44 post<br><span class="social-tag">👍 Facebook</span> /osteriadellorsa · 14.7K like<br><em style="font-size:.81rem;color:#555">Presenza social esistente ma poco curata (44 post su IG). Facebook più attivo. Debolezza social = opportunità podcast.</em>`,
+    titolare: "Da verificare",
+    desc: "Osteria tradizionale bolognese dal 1979. Tagliatelle al ragù, tortellini in brodo, cotoletta alla milanese. Tavoli in comune, aperta tutti i giorni senza prenotazione — un pezzo di Bologna autentica.",
+    pod: "Alta",
+    pod_note: "18.838 recensioni: uno dei locali più recensiti di Bologna. La storia dal 1979, il format senza prenotazione e la fedeltà della clientela sono materiale narrativo eccellente.",
+    email_oggetto: "Fenomenale Podcast — dal 1979 avete una storia che merita di essere ascoltata",
+    email_corpo: `Oggetto: Fenomenale Podcast — dal 1979 avete una storia che merita di essere ascoltata
+
+Gentile Osteria dell'Orsa,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Con quasi 19.000 recensioni su Google siete uno dei locali più amati di tutta la città. Dal 1979, senza prenotazione e senza fronzoli: solo cucina bolognese onesta e una clientela che torna sempre.
+
+Questa storia merita di essere raccontata. Vi invito a una puntata gratuita di Fenomenale Podcast — 15 minuti per parlare di voi, delle vostre origini, di cosa significa tenere accesa una trattoria così autentica nel cuore di Bologna per quasi cinquant'anni.
+
+Nessun costo, solo la voce della vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "trattoria-dame",
+    nome: "Trattoria da Me",
+    cat: "Cucina creativa bolognese · dal 1937",
+    voto: 4.4,
+    rec: 5126,
+    ind: "Via S. Felice, 50a — Bologna",
+    tel: "+39 051 555486",
+    web: "http://www.trattoriadame.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> @trattoriadame · 22K follower · 495 post<br><span class="social-tag">👍 Facebook</span> /trattoriadame · 14.5K like<br><em style="font-size:.81rem;color:#555">Instagram attivo e curato. Bio: "La tradizione si pratica non si inventa". Contenuti di piatti e atmosfera regolari.</em>`,
+    titolare: "Da verificare (bio IG non cita nome personale)",
+    desc: "Trattoria bolognese dal 1937, romantica e curata. Variazioni creative di piatti classici: tortellini in brodo, gelato al mascarpone, pasta ripiena. Prenotazione obbligatoria — locale di destinazione.",
+    pod: "Alta",
+    pod_note: "Social curati e attivi (22K IG), brand identity forte, storia quasi centenaria. Ottima predisposizione alla comunicazione.",
+    email_oggetto: "\"La tradizione si pratica non si inventa\" — vogliamo raccontarla nel podcast",
+    email_corpo: `Oggetto: "La tradizione si pratica non si inventa" — vogliamo raccontarla nel podcast
+
+Gentile team di Trattoria da Me,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+"La tradizione si pratica non si inventa" — questa frase nella vostra bio di Instagram dice tutto. Da quasi 90 anni portate avanti qualcosa di raro: un'identità bolognese autentica che non smette di sorprendere, con oltre 22.000 follower che ne sono testimoni.
+
+Vi scrivo per invitarvi a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la storia di questo luogo, cosa significa tenere viva una trattoria dal 1937 e come si custodisce la tradizione senza imprigionarla.
+
+Nessun costo. Solo il vostro racconto.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "prosciutteria",
+    nome: "La Prosciutteria Bologna",
+    cat: "Salumeria · Enoteca · Ristorante",
+    voto: 4.5,
+    rec: 8222,
+    ind: "Via G. Oberdan, 19/a — Bologna",
+    tel: "+39 051 952 9309",
+    web: "https://www.laprosciutteria.com/ristorante-bologna-oberdan/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare (brand nazionale attivo)<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Brand nazionale con presenza social forte a livello di gruppo. Da verificare se la sede bolognese ha canale locale dedicato.</em>`,
+    titolare: "Da verificare (punto vendita di brand nazionale)",
+    desc: "Format originale di salumeria-enoteca con degustazione in loco: taglieri di prosciutto, formaggi, vini selezionati. Brand presente in più città italiane, sede Bologna in Via Oberdan con 8.200+ recensioni.",
+    pod: "Media",
+    pod_note: "Alto traffico e brand riconoscibile, ma è una catena. Il potenziale narrativo dipende dal responsabile locale: se ha una storia personale, la predisposizione sale ad Alta.",
+    email_oggetto: "Fenomenale Podcast — la Prosciutteria di Bologna ha una storia da raccontare",
+    email_corpo: `Oggetto: Fenomenale Podcast — la Prosciutteria di Bologna ha una storia da raccontare
+
+Gentile responsabile de La Prosciutteria Bologna,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+In Via Oberdan avete costruito qualcosa di raro: un luogo dove il salume diventa esperienza, dove la gente si ferma, assaggia, condivide. Oltre 8.200 recensioni parlano da sole.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast — 15 minuti per raccontare il vostro concept, la filosofia dietro la scelta dei prodotti e cosa significa portare la cultura del prosciutto nel cuore di Bologna.
+
+Nessun costo. Solo la vostra voce.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "trattoria-vito",
+    nome: "Trattoria Da Vito",
+    cat: "Cucina casalinga · Pasta e pesce fatti in casa",
+    voto: 4.2,
+    rec: 5336,
+    ind: "Via Mario Musolesi, 9 — Bologna",
+    tel: "+39 051 349809",
+    web: "https://www.trattoriadavito.com",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Ha sito web proprio — segno di attenzione alla comunicazione. Social da verificare manualmente.</em>`,
+    titolare: "Probabile \"Vito\" — da verificare",
+    desc: "Trattoria informale con bar annesso, specializzata in pasta, pesce e dessert fatti in casa. Cucina casereccia autentica. 5.300+ recensioni per un locale di quartiere è un risultato notevole.",
+    pod: "Media",
+    pod_note: "Il nome personale \"Vito\" suggerisce un titolare che ci mette la faccia. 5.300 recensioni per una trattoria di quartiere indicano una community affezionata.",
+    email_oggetto: "Fenomenale Podcast — Vito, la tua trattoria merita di essere raccontata",
+    email_corpo: `Oggetto: Fenomenale Podcast — Vito, la tua trattoria merita di essere raccontata
+
+Gentile Vito,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Una trattoria che porta il tuo nome e supera le 5.300 recensioni su Google non è un caso: è il risultato di anni di lavoro, scelte coraggiose e di una cucina che la gente vuole davvero.
+
+Ti invito a una puntata gratuita di Fenomenale Podcast — 15 minuti per raccontare la storia della trattoria, cosa significa fare ristorazione con pasta, pesce e dolci fatti in casa ogni giorno, e cosa ti ha spinto a portare avanti questo progetto.
+
+Nessun costo. Solo la tua voce.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "nonna-rosa",
+    nome: "Trattoria Nonna Rosa",
+    cat: "Cucina tradizionale bolognese · Arte e terrazza",
+    voto: 4.4,
+    rec: 4498,
+    ind: "Via Piave, 31/b — Bologna",
+    tel: "+39 051 615 3921",
+    web: "http://trattorianonnarosa.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Ha sito web proprio. Descritta come "trattoria intima con opere d'arte e terrazza" — elemento visivo naturale per i social.</em>`,
+    titolare: "Da verificare (nome \"Nonna Rosa\" evoca storia familiare forte)",
+    desc: "Cucina tradizionale bolognese in trattoria intima con opere d'arte e terrazza. Tagliatelle, tortellini, secondi di carne. Fedeltà alta della clientela.",
+    pod: "Alta",
+    pod_note: "Il nome \"Nonna Rosa\" nasconde una storia familiare da raccontare. Le opere d'arte e la terrazza suggeriscono un'identità curata. 4.500 rec. per una trattoria fuori centro è un ottimo segnale.",
+    email_oggetto: "Fenomenale Podcast — chi era Nonna Rosa? Una storia che vogliamo raccontare",
+    email_corpo: `Oggetto: Fenomenale Podcast — chi era Nonna Rosa? Una storia che vogliamo raccontare
+
+Gentile team della Trattoria Nonna Rosa,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Un nome come "Nonna Rosa" non nasce per caso. C'è una storia dietro, una persona, una cucina che è diventata un luogo del cuore per migliaia di bolognesi — oltre 4.500 recensioni lo confermano.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare le origini di questo posto, la persona che gli ha dato il nome e cosa significa portare avanti una cucina familiare in una città che cambia.
+
+Nessun costo, nessuna ripresa. Solo la vostra voce e la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "va-mo-la",
+    nome: "Va Mo Là",
+    cat: "Trattoria rétro-chic · Centro storico",
+    voto: 4.4,
+    rec: 4410,
+    ind: "Via delle Moline, 3a — Bologna",
+    tel: "+39 051 237201",
+    web: "https://ristorantevamola.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio e nome originale in dialetto bolognese. Stile rétro-chic con tavoli all'aperto — contenuto visivo naturale.</em>`,
+    titolare: "Da verificare",
+    desc: "Trattoria conviviale dallo stile rétro-chic in Via delle Moline, centro storico. Antipasti, primi e secondi tipici bolognesi, tavoli all'aperto. Nome in dialetto bolognese — identità locale forte.",
+    pod: "Media",
+    pod_note: "Il nome dialettale e lo stile rétro-chic suggeriscono una scelta identitaria precisa. Posizione centrale ottima. Titolare da verificare — se presente sui social, sale ad Alta.",
+    email_oggetto: "Fenomenale Podcast — \"Va Mo Là\", una storia bolognese tutta da raccontare",
+    email_corpo: `Oggetto: Fenomenale Podcast — "Va Mo Là", una storia bolognese tutta da raccontare
+
+Gentile team di Va Mo Là,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+"Va mo là" è un'espressione che solo i bolognesi usano davvero — e sceglierla come nome del proprio ristorante dice molto su chi siete e su cosa volete essere per questa città. Oltre 4.400 persone su Google vi hanno dato ragione.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare il progetto dietro Va Mo Là, la scelta dello stile rétro-chic e il vostro rapporto con la tradizione culinaria bolognese.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "fortunata",
+    nome: "Osteria Da Fortunata",
+    cat: "Cucina romana · Pasta tirata in vetrina",
+    voto: 4.5,
+    rec: 4769,
+    ind: "Via Altabella, 19c — Bologna",
+    tel: "+39 051 030 1012",
+    web: "https://www.facebook.com/osteriafortunatabolognaaltabella/",
+    email_contatto: "Da verificare su Facebook",
+    social: `<span class="social-tag">👍 Facebook</span> Pagina ufficiale attiva<br><span class="social-tag">📸 Instagram</span> Da verificare (brand attivo a livello nazionale)<br><em style="font-size:.81rem;color:#555">Fortunata Boni è brand romano noto. Pasta tirata a mano in vetrina: forte storytelling visivo.</em>`,
+    titolare: "Brand fondato da Fortunata Boni · responsabile Bologna da verificare",
+    desc: "Osteria romana trapiantata a Bologna con il format iconico della pasta tirata a mano in vetrina. Cucina mediterranea di qualità, aperta tutti i giorni fino all'01.30. Concept originale e molto visivo.",
+    pod: "Alta",
+    pod_note: "Il format della pasta tirata in vetrina è uno storytelling naturale. La storia di Fortunata Boni è nota e ispiratrice. L'angolo \"da Roma a Bologna\" è perfetto per un podcast.",
+    email_oggetto: "Fenomenale Podcast — la pasta di Fortunata da Roma a Bologna: una storia da raccontare",
+    email_corpo: `Oggetto: Fenomenale Podcast — la pasta di Fortunata da Roma a Bologna: una storia da raccontare
+
+Gentile team dell'Osteria Da Fortunata Bologna,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Il format che avete portato a Bologna è immediatamente riconoscibile: la sfoglina in vetrina che tira la pasta a mano, la semplicità romana che dialoga con la tradizione bolognese. In Via Altabella avete creato qualcosa di unico — lo confermano le 4.700 recensioni.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare come è nata l'idea di portare Fortunata a Bologna, cosa avete trovato in questa città e cosa significa fare ristorazione con questo livello di artigianalità ogni giorno.
+
+Nessun costo, solo il piacere di raccontarsi.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "tempo-buono",
+    nome: "Trattoria del Tempo Buono",
+    cat: "Pasta e pesce mediterraneo · Piazza S. Martino",
+    voto: 4.5,
+    rec: 4277,
+    ind: "Piazza S. Martino, 4a — Bologna",
+    tel: "+39 051 054 8873",
+    web: "http://www.trattoriadeltempobuono.com",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio. Piazza S. Martino con tavoli sul marciapiede — location molto fotografabile.</em>`,
+    titolare: "Da verificare",
+    desc: "Locale rustico su Piazza San Martino con tavoli sul marciapiede. Pasta fatta in casa e piatti mediterranei di pesce — combinazione insolita per Bologna. 4.200+ recensioni.",
+    pod: "Media",
+    pod_note: "L'abbinamento pasta bolognese + pesce mediterraneo è un angolo narrativo originale. Piazza S. Martino come location è un asset comunicativo forte.",
+    email_oggetto: "Fenomenale Podcast — pasta e mare nel cuore di Bologna: la vostra storia",
+    email_corpo: `Oggetto: Fenomenale Podcast — pasta e mare nel cuore di Bologna: la vostra storia
+
+Gentile team della Trattoria del Tempo Buono,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Pasta fatta in casa e piatti di pesce in piazza San Martino: non è la combinazione che ti aspetti a Bologna, eppure le 4.200 recensioni dicono che funziona — e come.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare come è nata questa scelta, cosa significa portare il mare a Bologna e perché la gente torna a sedersi ai vostri tavoli in piazza.
+
+Nessun costo. Solo la vostra storia, che merita di essere ascoltata.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "donatello",
+    nome: "Ristorante Donatello",
+    cat: "Cucina italiana · Storico · Zona universitaria",
+    voto: 4.5,
+    rec: 3769,
+    ind: "Via Augusto Righi, 8 — Bologna",
+    tel: "+39 388 999 0279",
+    web: "http://www.ristorantedonatello.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio. Zona universitaria di Via Righi — clientela mista di studenti, residenti e turisti.</em>`,
+    titolare: "Da verificare",
+    desc: "Storico ristorante accogliente nella zona universitaria bolognese. Cucina regionale classica: pasta, carne, piatti dell'Italia settentrionale. 3.700+ recensioni da clientela variegata.",
+    pod: "Media",
+    pod_note: "Posizione strategica in zona universitaria con clientela eterogenea e fedele. \"Storico\" suggerisce una storia da raccontare. Identificare il titolare per capire il potenziale narrativo.",
+    email_oggetto: "Fenomenale Podcast — il Ristorante Donatello e la sua storia nel cuore universitario di Bologna",
+    email_corpo: `Oggetto: Fenomenale Podcast — il Ristorante Donatello e la sua storia nel cuore universitario di Bologna
+
+Gentile team del Ristorante Donatello,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+In Via Augusto Righi, nel cuore della Bologna universitaria, avete costruito qualcosa di solido: quasi 3.800 recensioni e una clientela che abbraccia studenti, residenti storici e turisti da tutto il mondo. Non è facile accontentare tutti — evidentemente ci riuscite.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la storia del Donatello, cosa significa fare ristorazione in una delle zone più vive della città e il vostro segreto per tenere insieme generazioni così diverse di clienti.
+
+Nessun costo, nessun impegno oltre ai 15 minuti. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+
+  // ── PASTA FRESCA ────────────────────────────────────────
+  {
+    id: "le-sfogline",
+    nome: "Le Sfogline",
+    cat: "Pasta fresca artigianale · Laboratorio storico",
+    voto: 4.8,
+    rec: 354,
+    ind: "Via Belvedere, 7b — Bologna",
+    tel: "+39 051 220558",
+    web: "http://www.lesfogline.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio. "Le Sfogline" è già un brand identitario fortissimo — la sfoglina è il simbolo della tradizione bolognese.</em>`,
+    titolare: "Da verificare",
+    desc: "Laboratorio artigianale di pasta fresca in Via Belvedere. Specializzato in sfoglia bolognese, tagliatelle, tortellini e lasagne fatti a mano. Rating 4.8 su 354 recensioni.",
+    pod: "Alta",
+    pod_note: "Il nome stesso è un manifesto culturale. La figura della sfoglina è patrimonio immateriale di Bologna — storia perfetta per un podcast.",
+    email_oggetto: "Fenomenale Podcast — le sfogline sono l'anima di Bologna: vogliamo raccontare la vostra",
+    email_corpo: `Oggetto: Fenomenale Podcast — le sfogline sono l'anima di Bologna: vogliamo raccontare la vostra
+
+Gentile team de Le Sfogline,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+La sfoglina è il simbolo più autentico della tradizione culinaria bolognese — e voi portate questo nome con orgoglio in Via Belvedere. Un 4.8 su Google non si costruisce per caso: si costruisce mattarello dopo mattarello.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare cosa significa essere sfogline oggi, come si tramanda questo mestiere e perché Bologna non può farne a meno.
+
+Nessun costo. Solo la vostra storia e le vostre mani.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "pasta-naldi",
+    nome: "Pasta Fresca Naldi",
+    cat: "Pasta fresca · Laboratorio e asporto · Via del Pratello",
+    voto: 4.6,
+    rec: 2323,
+    ind: "Via del Pratello, 69/c — Bologna",
+    tel: "+39 051 523288",
+    web: "http://www.pastafrescanaldi.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio. Via del Pratello è una delle strade più vivaci di Bologna — clientela affezionata e di quartiere.</em>`,
+    titolare: "Da verificare (cognome Naldi suggerisce gestione familiare)",
+    desc: "Laboratorio di pasta fresca artigianale e asporto in Via del Pratello. 2.300+ recensioni con voto 4.6 — il più recensito della categoria a Bologna.",
+    pod: "Alta",
+    pod_note: "2.300 recensioni per un laboratorio di pasta fresca è un risultato eccezionale. Via del Pratello ha un'identità fortissima — ottimo angolo narrativo.",
+    email_oggetto: "Fenomenale Podcast — Naldi, la pasta fresca di Via del Pratello merita di essere raccontata",
+    email_corpo: `Oggetto: Fenomenale Podcast — Naldi, la pasta fresca di Via del Pratello merita di essere raccontata
+
+Gentile famiglia Naldi,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Oltre 2.300 recensioni per un laboratorio di pasta fresca in Via del Pratello: non è un numero, è una comunità di persone che ha scelto voi settimana dopo settimana. Questa fedeltà racconta una storia.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare le origini della vostra attività, cosa significa fare pasta a mano ogni giorno e il rapporto speciale che avete con il Pratello e i suoi abitanti.
+
+Nessun costo. Solo il vostro racconto.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "ramaciotto",
+    nome: "Ramaciotto Pasta Fresca con Cucina",
+    cat: "Pasta fresca · Laboratorio con cucina annessa",
+    voto: 4.8,
+    rec: 260,
+    ind: "Viale XII Giugno, 2/2a — Bologna",
+    tel: "+39 351 985 9180",
+    web: "https://www.facebook.com/ramaciotto",
+    email_contatto: "Da verificare su Facebook",
+    social: `<span class="social-tag">👍 Facebook</span> /ramaciotto · pagina attiva<br><span class="social-tag">📸 Instagram</span> Da verificare<br><em style="font-size:.81rem;color:#555">Usa Facebook come canale principale — gestione artigianale e diretta. Titolare probabilmente molto presente e visibile.</em>`,
+    titolare: "Da verificare (gestione probabilmente diretta e personale)",
+    desc: "Laboratorio di pasta fresca con cucina annessa: si compra la pasta fresca e si può anche mangiare sul posto. Concept originale. Rating 4.8 su 260 recensioni.",
+    pod: "Alta",
+    pod_note: "4.8 di rating e concept laboratorio+cucina è unico a Bologna. Chi usa Facebook come unico canale di solito ci mette la faccia — titolare raccontabile.",
+    email_oggetto: "Fenomenale Podcast — Ramaciotto: pasta fresca e cucina, una storia da assaggiare",
+    email_corpo: `Oggetto: Fenomenale Podcast — Ramaciotto: pasta fresca e cucina, una storia da assaggiare
+
+Gentile team di Ramaciotto,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Un laboratorio di pasta fresca dove puoi anche fermarti a mangiare: l'idea è semplice, ma funziona — 4.8 su Google lo conferma. Avete unito due mondi che di solito stanno separati, e i bolognesi ve ne sono grati.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare com'è nata questa idea, cosa succede ogni mattina in laboratorio e perché avete scelto di aprire anche la cucina.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "tortellini-nonna",
+    nome: "I Famosi Tortellini della Nonna",
+    cat: "Pasta fresca · Tortellini artigianali · Via dell'Indipendenza",
+    voto: 4.8,
+    rec: 205,
+    ind: "Via dell'Indipendenza, 70f — Bologna",
+    tel: "+39 051 246068",
+    web: "https://www.ifamositortellinidellanonna.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio. Via dell'Indipendenza è l'arteria principale del centro — altissimo passaggio di turisti e bolognesi.</em>`,
+    titolare: "Da verificare (\"della Nonna\" evoca storia familiare reale)",
+    desc: "Laboratorio specializzato in tortellini artigianali nel cuore di Via dell'Indipendenza. Il prodotto simbolo di Bologna fatto a mano. Rating 4.8 su 205 recensioni.",
+    pod: "Alta",
+    pod_note: "Il tortellino è l'ambasciatore di Bologna nel mondo. Posizione centralissima, nome evocativo, rating perfetto — storia ideale per il podcast.",
+    email_oggetto: "Fenomenale Podcast — i tortellini della nonna sono Bologna: vogliamo raccontare i vostri",
+    email_corpo: `Oggetto: Fenomenale Podcast — i tortellini della nonna sono Bologna: vogliamo raccontare i vostri
+
+Gentile team de I Famosi Tortellini della Nonna,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Il tortellino è Bologna — e voi lo fate a mano, ogni giorno, nel cuore di Via dell'Indipendenza. Un 4.8 su Google dice che lo fate anche molto bene.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la storia dietro il nome, chi era la nonna, come si fa un tortellino come si deve e cosa significa custodire questa tradizione in una delle vie più trafficate della città.
+
+Nessun costo. Solo la vostra storia e i vostri tortellini.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "nonna-cesira",
+    nome: "Pasta Fresca Nonna Cesira",
+    cat: "Pasta fresca · Pasticceria · Gastronomia · Via Saragozza",
+    voto: 4.7,
+    rec: 190,
+    ind: "Via Saragozza, 83/B — Bologna",
+    tel: "+39 051 644 6612",
+    web: "http://www.nonnacesira.it",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><span class="social-tag">👍 Facebook</span> Da verificare<br><em style="font-size:.81rem;color:#555">Sito web proprio. Via Saragozza, zona residenziale storica vicino Porta Saragozza — clientela di quartiere fedele.</em>`,
+    titolare: "Da verificare (\"Nonna Cesira\" suggerisce storia familiare reale e concreta)",
+    desc: "Laboratorio di pasta fresca con pasticceria e gastronomia in Via Saragozza. Offerta ampia: pasta, dolci e piatti pronti. Rating 4.7 su 190 recensioni.",
+    pod: "Alta",
+    pod_note: "Cesira è un nome vero — c'è quasi certamente una storia familiare concreta da raccontare. Zona Saragozza ha un'identità di quartiere molto forte.",
+    email_oggetto: "Fenomenale Podcast — chi era Nonna Cesira? La sua pasta parla ancora per lei",
+    email_corpo: `Oggetto: Fenomenale Podcast — chi era Nonna Cesira? La sua pasta parla ancora per lei
+
+Gentile team della Pasta Fresca Nonna Cesira,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Cesira è un nome che sa di storia vera. Non un personaggio inventato per il marketing, ma una persona — probabilmente una nonna, una sfoglina, qualcuno che ha impastato per decenni e ha lasciato qualcosa di concreto. In Via Saragozza, i bolognesi vi scelgono ogni giorno.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare chi era Cesira, come è nata questa attività e cosa significa portare avanti la sua memoria pasta dopo pasta.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATO (localStorage)
+// ═══════════════════════════════════════════════════════════
+const STORE_KEY = "fenimprese_podcast_v1";
+let stato = {};
+
+function caricaStato() {
+  try { stato = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e) { stato = {}; }
+}
+function salvaStato() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(stato));
+}
+function getStato(id) {
+  return stato[id] || { inviata: false, data: "" };
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER LISTA
+// ═══════════════════════════════════════════════════════════
+let attivitaFiltrate = [];
+
+function renderLista() {
+  caricaStato();
+  const filtroS = document.getElementById("filtro-stato").value;
+  const filtroP = document.getElementById("filtro-pod").value;
+
+  attivitaFiltrate = ATTIVITA.filter(a => {
+    const s = getStato(a.id);
+    if (filtroS === "si"  && !s.inviata) return false;
+    if (filtroS === "no"  &&  s.inviata) return false;
+    if (filtroP !== "tutti" && a.pod !== filtroP) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("lista-body");
+  tbody.innerHTML = "";
+  attivitaFiltrate.forEach((a, i) => {
+    const s = getStato(a.id);
+    const mailBadge = s.inviata
+      ? `<span class="badge-mail mail-si">✅ Inviata${s.data ? " "+s.data : ""}</span>`
+      : `<span class="badge-mail mail-no">⏳ Da inviare</span>`;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="num hide-mob" style="color:#999;font-size:.8rem">${i+1}</td>
+      <td class="nome">${a.nome}<br><span style="font-size:.76rem;color:#888;font-weight:400">${a.rec.toLocaleString('it-IT')} rec. · ⭐${a.voto}</span></td>
+      <td class="hide-mob" style="font-size:.82rem;color:#555">${a.cat}</td>
+      <td class="voto hide-mob">⭐ ${a.voto}</td>
+      <td class="rec hide-mob">${a.rec.toLocaleString('it-IT')}</td>
+      <td><span class="badge-pod ${a.pod.toLowerCase()}">${a.pod}</span></td>
+      <td class="mail-cell">${mailBadge}</td>
+    `;
+    tr.addEventListener("click", () => apriDettaglio(a.id));
+    tbody.appendChild(tr);
+  });
+
+  // stats header
+  const totInviate = ATTIVITA.filter(a => getStato(a.id).inviata).length;
+  document.getElementById("stat-tot").textContent = ATTIVITA.length;
+  document.getElementById("stat-inv").textContent = totInviate;
+  document.getElementById("stat-da").textContent  = ATTIVITA.length - totInviate;
+}
+
+// ═══════════════════════════════════════════════════════════
+// DETTAGLIO
+// ═══════════════════════════════════════════════════════════
+let idCorrente = null;
+
+function apriDettaglio(id) {
+  idCorrente = id;
+  const a = ATTIVITA.find(x => x.id === id);
+  const s = getStato(id);
+
+  document.getElementById("d-nome").textContent = a.nome;
+  document.getElementById("d-cat").textContent  = a.cat;
+  document.getElementById("d-voto").textContent = "⭐ " + a.voto;
+  document.getElementById("d-rec").textContent  = a.rec.toLocaleString('it-IT') + " rec.";
+  document.getElementById("d-ind").textContent  = a.ind;
+  document.getElementById("d-tel").textContent  = a.tel;
+  document.getElementById("d-web").textContent  = a.web.replace(/^https?:\/\//, "");
+  document.getElementById("d-web").href         = a.web;
+  document.getElementById("d-email").textContent = a.email_contatto;
+  document.getElementById("d-social").innerHTML = a.social;
+  document.getElementById("d-tit").textContent  = a.titolare;
+  document.getElementById("d-desc").textContent = a.desc;
+  document.getElementById("d-pod-note").textContent = a.pod_note;
+  const pb = document.getElementById("d-pod-badge");
+  pb.textContent = a.pod;
+  pb.className = "badge-pod " + a.pod.toLowerCase();
+  document.getElementById("email-testo").textContent = a.email_corpo;
+
+  // stato mail
+  aggiornaBoxMail(s);
+
+  // chiudi email se era aperta
+  const eb = document.getElementById("email-det");
+  eb.classList.remove("visible");
+  document.querySelector(".btn-email").textContent = "✉️ Vedi email d'invito";
+
+  document.getElementById("view-lista").style.display = "none";
+  document.getElementById("view-dettaglio").style.display = "block";
+  window.scrollTo(0,0);
+}
+
+function aggiornaBoxMail(s) {
+  const box = document.getElementById("mail-box");
+  const ni  = document.getElementById("mail-non-inviata");
+  const gi  = document.getElementById("mail-gia-inviata");
+
+  if (s.inviata) {
+    box.classList.add("inviata");
+    ni.style.display = "none";
+    gi.style.display = "block";
+    document.getElementById("mail-data-display").textContent =
+      s.data ? formatData(s.data) : "(data non inserita)";
+  } else {
+    box.classList.remove("inviata");
+    ni.style.display = "block";
+    gi.style.display = "none";
+    // pre-compila con oggi
+    const oggi = new Date().toISOString().slice(0,10);
+    document.getElementById("mail-data").value = oggi;
+  }
+}
+
+function formatData(d) {
+  if (!d) return "";
+  const [y,m,g] = d.split("-");
+  return `${g}/${m}/${y}`;
+}
+
+function segnaInviata() {
+  const data = document.getElementById("mail-data").value;
+  stato[idCorrente] = { inviata: true, data: data };
+  salvaStato();
+  aggiornaBoxMail(getStato(idCorrente));
+  renderLista();
+}
+
+function annullaInvio() {
+  stato[idCorrente] = { inviata: false, data: "" };
+  salvaStato();
+  aggiornaBoxMail(getStato(idCorrente));
+  renderLista();
+}
+
+function mostraLista() {
+  document.getElementById("view-dettaglio").style.display = "none";
+  document.getElementById("view-lista").style.display    = "block";
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════════════
+// EMAIL
+// ═══════════════════════════════════════════════════════════
+function toggleEmail(btn) {
+  const box = document.getElementById("email-det");
+  box.classList.toggle("visible");
+  btn.textContent = box.classList.contains("visible") ? "🔼 Chiudi email" : "✉️ Vedi email d'invito";
+}
+
+function copiaEmail() {
+  const testo = document.getElementById("email-testo").textContent;
+  const btn = document.querySelector(".btn-copia");
+  navigator.clipboard.writeText(testo).then(() => {
+    btn.textContent = "✅ Copiato!";
+    btn.classList.add("copiato");
+    setTimeout(() => { btn.textContent = "📋 Copia"; btn.classList.remove("copiato"); }, 2000);
+  });
+}
+
+function apriPosta() {
+  const a = ATTIVITA.find(x => x.id === idCorrente);
+  const corpo = document.getElementById("email-testo").textContent;
+  window.location.href = "mailto:?subject=" + encodeURIComponent(a.email_oggetto) + "&body=" + encodeURIComponent(corpo);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+caricaStato();
+renderLista();
+</script>
+</body>
+</html>
