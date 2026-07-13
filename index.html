@@ -98,6 +98,8 @@
   .badge-mail { display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; padding: 3px 9px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
   .mail-no  { background: #e9ecef; color: #495057; }
   .mail-si  { background: var(--verde-bg); color: var(--verde); }
+  .chiam-no { background: #e9ecef; color: #495057; }
+  .chiam-si { background: #cce5ff; color: #004085; }
 
   /* ── DETTAGLIO ── */
   #view-dettaglio { display: none; max-width: 860px; margin: 0 auto; padding: 0 12px 60px; }
@@ -194,9 +196,10 @@
     <p>Ristoranti &amp; Trattorie · Bologna · Gruppo 1</p>
   </div>
   <div class="header-stats">
-    <div class="stat"><div class="n" id="stat-tot">10</div><div class="l">attività</div></div>
+    <div class="stat"><div class="n" id="stat-tot">0</div><div class="l">attività</div></div>
     <div class="stat"><div class="n" id="stat-inv">0</div><div class="l">mail inviate</div></div>
-    <div class="stat"><div class="n" id="stat-da">10</div><div class="l">da contattare</div></div>
+    <div class="stat"><div class="n" id="stat-chiam">0</div><div class="l">chiamate</div></div>
+    <div class="stat"><div class="n" id="stat-da">0</div><div class="l">da contattare</div></div>
   </div>
 </header>
 
@@ -211,6 +214,9 @@
     </select>
     <select id="filtro-pod" onchange="renderLista()">
       <option value="tutti">Qualsiasi predisposizione</option>
+      <option value="Caldo">🔥 Solo Caldo</option>
+      <option value="Tiepido">🌤 Solo Tiepido</option>
+      <option value="Freddo">❄️ Solo Freddo</option>
       <option value="Alta">Solo Alta</option>
       <option value="Media">Solo Media</option>
     </select>
@@ -226,6 +232,7 @@
         <th class="hide-mob">Recensioni</th>
         <th>Podcast</th>
         <th>Mail</th>
+        <th class="hide-mob">Chiamata</th>
       </tr>
     </thead>
     <tbody id="lista-body"></tbody>
@@ -284,6 +291,22 @@
         <div id="mail-gia-inviata" style="display:none">
           <div class="mail-confermata">✅ Mail inviata il <span id="mail-data-display"></span></div>
           <button class="btn-mail-annulla" onclick="annullaInvio()" style="margin-top:10px">↩ Annulla</button>
+        </div>
+      </div>
+
+      <!-- BOX STATO CHIAMATA -->
+      <div class="mail-status-box" id="chiam-box" style="margin-top:12px">
+        <div class="mail-status-title">📞 Stato chiamata</div>
+        <div id="chiam-non-fatta">
+          <div class="mail-row">
+            <span style="font-size:.85rem;color:#666">Data chiamata:</span>
+            <input type="date" id="chiam-data" />
+            <button class="btn-mail-inviata" style="background:#004085" onclick="segnaChiamata()">✅ Segna come chiamata</button>
+          </div>
+        </div>
+        <div id="chiam-gia-fatta" style="display:none">
+          <div class="mail-confermata" style="color:#004085">📞 Chiamata effettuata il <span id="chiam-data-display"></span></div>
+          <button class="btn-mail-annulla" onclick="annullaChiamata()" style="margin-top:10px">↩ Annulla</button>
         </div>
       </div>
 
@@ -757,6 +780,460 @@ Marco Abbruzzese
 Fenomenale Podcast | Vicepresidente FenImprese Bologna
 marcoabbruzzese1980@gmail.com`
   },
+  // ── PARRUCCHIERI ──
+  {
+    id: "didier-1934",
+    nome: "Didier dal 1934 Parrucchieri",
+    cat: "Parrucchiere · Dal 1934 · Centro storico",
+    voto: 4.9,
+    rec: 753,
+    ind: "Via Farini, 21e/f — Bologna",
+    tel: "+39 051 229823",
+    web: "https://www.didierbologna.com/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> didierbologna.com<br><em style="font-size:.81rem;color:#555">Storico salone con 90 anni di storia. 4.9 su 753 recensioni è un risultato eccezionale per un parrucchiere di lunga data.</em>`,
+    titolare: "Da verificare",
+    desc: "Salone di parrucchieri storico nel cuore di Bologna, attivo dal 1934. Quasi un secolo di arte del capello bolognese. Rating 4.9 su 753 recensioni — tra i più apprezzati in città.",
+    pod: "Caldo",
+    pod_note: "90 anni di storia, sito web proprio, rating quasi perfetto. Storia familiare multigenerazionale da raccontare.",
+    email_oggetto: "Fenomenale Podcast — dal 1934 tagliate capelli a Bologna: la vostra storia merita di essere ascoltata",
+    email_corpo: `Oggetto: Fenomenale Podcast — dal 1934 tagliate capelli a Bologna: la vostra storia merita di essere ascoltata
+
+Gentile team di Didier,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Dal 1934: quasi un secolo di forbici, di storie e di bolognesi che si siedono sulla vostra poltrona. Un 4.9 su 753 recensioni non mente — avete costruito qualcosa di raro, che il tempo non ha scalfito.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la storia del salone, chi era Didier, come si tramanda l'arte del capello di generazione in generazione.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "parrucchieri-angela",
+    nome: "Parrucchieri Angela",
+    cat: "Salone da parrucchiere · Bologna",
+    voto: 4.9,
+    rec: 668,
+    ind: "Via Stalingrado, 26b — Bologna",
+    tel: "+39 389 524 9606",
+    web: "",
+    email_contatto: "Da verificare",
+    social: `<span class="social-tag">📸 Instagram</span> Da verificare<br><em style="font-size:.81rem;color:#555">4.9 su 668 recensioni — tra i saloni più apprezzati di tutta Bologna. Nome personale = titolare con una storia concreta.</em>`,
+    titolare: "Angela (titolare, probabilmente presente ogni giorno)",
+    desc: "Salone di parrucchieri molto apprezzato in zona Bolognina. Rating eccezionale: 4.9 su 668 recensioni. Il nome personale suggerisce una gestione diretta e familiare.",
+    pod: "Caldo",
+    pod_note: "Nome personale + 668 recensioni 4.9 = titolare visibile e storia da raccontare. Clientela fedelissima.",
+    email_oggetto: "Fenomenale Podcast — Angela, il tuo salone è uno dei più amati di Bologna",
+    email_corpo: `Oggetto: Fenomenale Podcast — Angela, il tuo salone è uno dei più amati di Bologna
+
+Gentile Angela,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+668 recensioni con 4.9 di media: non è fortuna, è il risultato di anni di lavoro, cura e di una clientela che ti sceglie ogni volta. A Bologna non sono in tanti a raggiungere questi numeri.
+
+Ti invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la tua storia, cosa ti ha portato ad aprire il salone e cosa significa costruire una comunità di clienti affezionati.
+
+Nessun costo. Solo la tua voce.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "i-love-riccio",
+    nome: "I Love Riccio Bologna",
+    cat: "Salone capelli ricci · Specializzato",
+    voto: 4.8,
+    rec: 346,
+    ind: "Largo Caduti del Lavoro, 1H — Bologna",
+    tel: "+39 347 678 4958",
+    web: "http://www.ilovericcio.com/it/prenotazioni-salone-bologna-capelli-ricci",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> ilovericcio.com<br><em style="font-size:.81rem;color:#555">Salone specializzato esclusivamente in capelli ricci — nicchia precisa e identità di brand forte. 346 recensioni da clientela targettizzata.</em>`,
+    titolare: "Da verificare",
+    desc: "Salone specializzato in capelli ricci a Bologna. Un concept di nicchia con identità chiara: solo ricci, con tecniche dedicate. Rating 4.8 su 346 recensioni.",
+    pod: "Caldo",
+    pod_note: "Nicchia chiara (solo capelli ricci), brand riconoscibile, sito web proprio. Storie di trasformazione e clientela molto fedele.",
+    email_oggetto: "Fenomenale Podcast — I Love Riccio: avete scelto una nicchia e l'avete dominata",
+    email_corpo: `Oggetto: Fenomenale Podcast — I Love Riccio: avete scelto una nicchia e l'avete dominata
+
+Gentile team di I Love Riccio,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Solo capelli ricci. Una scelta coraggiosa, che a Bologna funziona: 4.8 su 346 recensioni lo dimostrano. Quando ci si specializza davvero, la clientela lo sente — e ritorna.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare perché avete scelto questa specializzazione, cosa cambia nell'approccio ai capelli ricci e cosa significa costruire una community attorno a una passione così precisa.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  // ── BARBIERI ──
+  {
+    id: "barberia-asinelli",
+    nome: "Barberia degli Asinelli",
+    cat: "Barbiere · Centro storico · Via S. Vitale",
+    voto: 4.9,
+    rec: 1026,
+    ind: "Via S. Vitale, 3A — Bologna",
+    tel: "+39 051 023 9294",
+    web: "https://barberiadegliasinelli.beautycheck.it/booking/prenotaPerGiorno.aspx",
+    email_contatto: "Da verificare",
+    social: `<span class="social-tag">🌐 Prenotazioni online</span> beautycheck.it<br><em style="font-size:.81rem;color:#555">1.026 recensioni con 4.9 di media — tra le barberie più recensite d'Italia. Sistema di prenotazione online strutturato.</em>`,
+    titolare: "Da verificare",
+    desc: "Barberia nel cuore del centro storico di Bologna, a pochi passi dalle Due Torri. 1.026 recensioni con 4.9 di media: numeri straordinari per un artigiano del rasoio.",
+    pod: "Caldo",
+    pod_note: "1.026 recensioni 4.9 è un risultato da primato. Posizione iconica (vicino alle Torri), identità forte nel nome. Imperdibile.",
+    email_oggetto: "Fenomenale Podcast — la Barberia degli Asinelli: 1.000 recensioni parlano da sole",
+    email_corpo: `Oggetto: Fenomenale Podcast — la Barberia degli Asinelli: 1.000 recensioni parlano da sole
+
+Gentile team della Barberia degli Asinelli,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Più di 1.000 recensioni con 4.9 di media: pochi artigiani in tutta Bologna — in qualsiasi categoria — possono vantare questi numeri. E farlo nel cuore del centro storico, sotto l'ombra delle Due Torri, aggiunge un peso simbolico che non si può ignorare.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare cosa si cela dietro questi numeri, come avete costruito questa reputazione e cosa significa fare il barbiere con questo standard.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "urban21-barber",
+    nome: "Urban 21 Barber Shop Bologna",
+    cat: "Barbiere · Via Galliera · Centro",
+    voto: 5.0,
+    rec: 640,
+    ind: "Via Galliera, 19b — Bologna",
+    tel: "+39 051 284 9695",
+    web: "https://urban21barbershop.com/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> urban21barbershop.com<br><em style="font-size:.81rem;color:#555">5 stelle su 640 recensioni — rating perfetto. Sito web professionale. Brand moderno e curato.</em>`,
+    titolare: "Da verificare",
+    desc: "Barbiere moderno in Via Galliera con sito web proprio e brand identity curata. Rating perfetto: 5.0 su 640 recensioni. Un riferimento per la barba a Bologna.",
+    pod: "Caldo",
+    pod_note: "5 stelle su 640 recensioni è quasi impossibile — c'è qualcosa di speciale da raccontare. Sito web e brand professionali.",
+    email_oggetto: "Fenomenale Podcast — Urban 21: 5 stelle su 640 recensioni non è un caso",
+    email_corpo: `Oggetto: Fenomenale Podcast — Urban 21: 5 stelle su 640 recensioni non è un caso
+
+Gentile team di Urban 21,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+5 stelle su 640 recensioni. Mantenere la perfezione su così tante valutazioni non è fortuna — è il risultato di un sistema, di una filosofia, di persone che ci credono davvero.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare il vostro metodo, come avete costruito questo standard e cosa significa per voi l'esperienza del cliente in barberia.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "pasca-barber",
+    nome: "Pasca Barber Studio",
+    cat: "Barbiere · Via Nosadella · Bologna",
+    voto: 5.0,
+    rec: 524,
+    ind: "Via Nosadella, 2 — Bologna",
+    tel: "+39 375 693 7481",
+    web: "https://bit.ly/pascaPrenota",
+    email_contatto: "Da verificare",
+    social: `<span class="social-tag">📅 Prenotazioni online</span> sistema di booking attivo<br><em style="font-size:.81rem;color:#555">5 stelle su 524 recensioni. Sistema di prenotazione online. Via Nosadella è zona residenziale di qualità.</em>`,
+    titolare: "Pasca (nome che evoca titolare presente)",
+    desc: "Barber Studio in Via Nosadella con rating perfetto: 5.0 su 524 recensioni. Il nome 'Pasca' suggerisce una gestione personale e diretta. Prenotazioni online attive.",
+    pod: "Caldo",
+    pod_note: "Nome personale, rating perfetto, sistema prenotazioni: titolare professionale e motivato. Storia da raccontare.",
+    email_oggetto: "Fenomenale Podcast — Pasca Barber Studio: la perfezione si costruisce un cliente alla volta",
+    email_corpo: `Oggetto: Fenomenale Podcast — Pasca Barber Studio: la perfezione si costruisce un cliente alla volta
+
+Gentile Pasca,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+5.0 su 524 recensioni. Ogni persona che ha scritto quella recensione ha vissuto qualcosa di speciale nel tuo studio — un'esperienza che vale la pena raccontare.
+
+Ti invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per parlare di come hai costruito questo livello di qualità, cosa ti ha portato ad aprire il Barber Studio e qual è la tua filosofia dietro ogni taglio.
+
+Nessun costo. Solo la tua voce.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  // ── FALEGNAMI ──
+  {
+    id: "legno-pregiato",
+    nome: "Legno Pregiato",
+    cat: "Falegnameria artigianale · Centro · Bologna",
+    voto: 4.9,
+    rec: 39,
+    ind: "Via S. Felice, 3 — Bologna",
+    tel: "+39 051 235396",
+    web: "https://www.falegnamerialegnopregiato.com/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> falegnamerialegnopregiato.com<br><em style="font-size:.81rem;color:#555">4.9 su 39 recensioni — falegnameria artigianale nel centro storico. Sito web curato. Lavori su misura.</em>`,
+    titolare: "Da verificare",
+    desc: "Falegnameria artigianale specializzata in legno pregiato, nel centro di Bologna. Lavori su misura: mobili, restauro, complementi d'arredo. Rating 4.9 su 39 recensioni.",
+    pod: "Caldo",
+    pod_note: "Artigianato di qualità nel centro storico, sito web curato, rating quasi perfetto. Storie di lavorazione del legno e tradizione artigiana.",
+    email_oggetto: "Fenomenale Podcast — Legno Pregiato: l'artigianato del legno nel cuore di Bologna",
+    email_corpo: `Oggetto: Fenomenale Podcast — Legno Pregiato: l'artigianato del legno nel cuore di Bologna
+
+Gentile team di Legno Pregiato,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+In un'epoca in cui tutto si compra online e si assembla da soli, voi fate il contrario: lavorate il legno a mano, su misura, nel centro di Bologna. Un 4.9 su Google racconta che chi vi sceglie non se ne pente.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la vostra arte, cosa significa scegliere un legno pregiato e costruire qualcosa che dura nel tempo.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "falegnameria-testi",
+    nome: "Falegnameria Testi",
+    cat: "Falegname · Bologna",
+    voto: 4.5,
+    rec: 17,
+    ind: "Via Francesco de Sanctis, 6/B — Bologna",
+    tel: "+39 051 619 0501",
+    web: "http://www.falegnameriatesti.it/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> falegnameriatesti.it<br><em style="font-size:.81rem;color:#555">Falegnameria tradizionale bolognese con sito web proprio. Lavori di falegnameria su misura.</em>`,
+    titolare: "Testi (nome di famiglia — gestione artigiana diretta)",
+    desc: "Falegnameria artigiana a Bologna, specializzata in lavorazioni su misura. Nome familiare — Testi — che suggerisce una tradizione di bottega tramandabile.",
+    pod: "Tiepido",
+    pod_note: "Sito web presente, nome familiare, mestiere con storia. Social non verificati — potenziale narrativo da esplorare.",
+    email_oggetto: "Fenomenale Podcast — Falegnameria Testi: il mestiere del legno ha una storia da raccontare",
+    email_corpo: `Oggetto: Fenomenale Podcast — Falegnameria Testi: il mestiere del legno ha una storia da raccontare
+
+Gentile Falegnameria Testi,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Il mestiere del falegname è uno di quelli che si impara con le mani, che si tramanda e che lascia il segno — spesso letteralmente, nei mobili e nelle strutture che restano nelle case dei bolognesi per decenni.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la vostra bottega, come si lavora il legno oggi e cosa significa portare avanti un mestiere artigiano in una città che cambia.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  // ── CERAMICHE ──
+  {
+    id: "nipoti-terrecotte",
+    nome: "Nipoti Luca — Terrecotte",
+    cat: "Ceramiche artigianali · Bologna",
+    voto: 4.9,
+    rec: 87,
+    ind: "Via della Beverara, 170 — Bologna",
+    tel: "+39 051 634 0151",
+    web: "http://www.nipotiterrecotte.it/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> nipotiterrecotte.it<br><em style="font-size:.81rem;color:#555">Artigianato ceramico con sito web curato. 4.9 su 87 recensioni. Produzione di terrecotte artigianali.</em>`,
+    titolare: "Luca Nipoti (nome suggerisce titolare presente e riconoscibile)",
+    desc: "Laboratorio artigianale di terrecotte a Bologna. Produce ceramiche e terrecotte artigianali con 4.9 di rating su 87 recensioni. Sito web curato e presenza consolidata.",
+    pod: "Caldo",
+    pod_note: "Nome personale visibile, artigianato ceramico con sito web, rating quasi perfetto. Racconto di bottega e tradizione ideale per il podcast.",
+    email_oggetto: "Fenomenale Podcast — Nipoti Terrecotte: plasmare la terra è un'arte che merita di essere raccontata",
+    email_corpo: `Oggetto: Fenomenale Podcast — Nipoti Terrecotte: plasmare la terra è un'arte che merita di essere raccontata
+
+Gentile Luca,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+La terracotta è uno dei materiali più antichi che l'uomo abbia lavorato. Farlo oggi, con le mani, a Bologna, con 4.9 su Google e una clientela che apprezza — è qualcosa che vale la pena ascoltare.
+
+Ti invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la tua arte, come nasce un pezzo di terracotta e cosa ti ha portato a scegliere questo mestiere.
+
+Nessun costo. Solo la tua storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "laboratorio-terzo-fuoco",
+    nome: "Laboratorio Terzo Fuoco",
+    cat: "Ceramica artigianale · Corsi · Bologna",
+    voto: 5.0,
+    rec: 56,
+    ind: "Via Andrea Costa, 151 — Bologna",
+    tel: "+39 347 434 3555",
+    web: "https://www.laboratorioterzofuoco.it/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> laboratorioterzofuoco.it<br><em style="font-size:.81rem;color:#555">5 stelle su 56 recensioni. Laboratorio di ceramica con corsi. Nome evocativo — il "terzo fuoco" è la cottura finale della ceramica.</em>`,
+    titolare: "Da verificare",
+    desc: "Laboratorio di ceramica artigianale con corsi aperti al pubblico. Rating perfetto: 5.0 su 56 recensioni. Il nome 'Terzo Fuoco' evoca la passione e la tecnica ceramica.",
+    pod: "Caldo",
+    pod_note: "Rating perfetto, corsi al pubblico, nome tecnico e poetico. Community di appassionati — storia e passione da raccontare.",
+    email_oggetto: "Fenomenale Podcast — Laboratorio Terzo Fuoco: la ceramica, il fuoco e le storie che nascono",
+    email_corpo: `Oggetto: Fenomenale Podcast — Laboratorio Terzo Fuoco: la ceramica, il fuoco e le storie che nascono
+
+Gentile team del Laboratorio Terzo Fuoco,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+Il terzo fuoco — la cottura finale, quella che rivela il risultato — è una metafora perfetta per chi sceglie un mestiere d'arte: non si sa mai esattamente come andrà, ma ci si fida del processo. 5 stelle su Google dicono che il vostro processo funziona.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la vostra ceramica, i corsi, le persone che passano per il laboratorio e cosa significa tenere viva questa tradizione a Bologna.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  // ── FIORISTI ──
+  {
+    id: "fiori-di-luna",
+    nome: "I Fiori di Luna",
+    cat: "Fiorista · Via della Certosa · Bologna",
+    voto: 4.9,
+    rec: 315,
+    ind: "Via della Certosa, 71 — Bologna",
+    tel: "+39 051 614 2257",
+    web: "https://www.ifioridiluna.it/negozio/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> ifioridiluna.it · negozio online<br><em style="font-size:.81rem;color:#555">4.9 su 315 recensioni. Sito e-commerce attivo. Nome poetico e identità di brand curata.</em>`,
+    titolare: "Da verificare",
+    desc: "Fiorista con identità di brand curata e shop online. Rating 4.9 su 315 recensioni. Il nome 'I Fiori di Luna' suggerisce attenzione all'estetica e alla comunicazione.",
+    pod: "Caldo",
+    pod_note: "Brand curato, sito e-commerce, rating altissimo. Storia di un fiorista che ha saputo costruire un'identità riconoscibile.",
+    email_oggetto: "Fenomenale Podcast — I Fiori di Luna: costruire bellezza ogni giorno è una storia da raccontare",
+    email_corpo: `Oggetto: Fenomenale Podcast — I Fiori di Luna: costruire bellezza ogni giorno è una storia da raccontare
+
+Gentile team de I Fiori di Luna,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+I fiori durano poco, ma la reputazione che avete costruito dura. 4.9 su 315 recensioni, un nome poetico e uno shop online: avete trasformato una fioreria in un brand. E a Bologna se ne accorgono.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare cosa significa lavorare con i fiori ogni giorno, come si costruisce un'identità così curata e cosa vi ha portato a questo lavoro.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "factory-flowers",
+    nome: "The Factory Flowers",
+    cat: "Fiorista · Design floreale · Bologna",
+    voto: 4.9,
+    rec: 96,
+    ind: "Via Adelaide Borghi Mamo, 10 — Bologna",
+    tel: "+39 051 623 6994",
+    web: "http://www.thefactoryflowers.it/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> thefactoryflowers.it<br><em style="font-size:.81rem;color:#555">4.9 su 96 recensioni. Nome in inglese = posizionamento moderno e internazionale. Design floreale creativo.</em>`,
+    titolare: "Da verificare",
+    desc: "Fioreria moderna con approccio creativo al design floreale. Il nome 'The Factory Flowers' evoca un'officina della bellezza. Rating 4.9 su 96 recensioni.",
+    pod: "Caldo",
+    pod_note: "Brand moderno, nome internazionale, sito web curato. Approccio creativo ai fiori = storia visiva e narrativa forte.",
+    email_oggetto: "Fenomenale Podcast — The Factory Flowers: l'officina della bellezza floreale di Bologna",
+    email_corpo: `Oggetto: Fenomenale Podcast — The Factory Flowers: l'officina della bellezza floreale di Bologna
+
+Gentile team di The Factory Flowers,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+"Factory" non è una parola che di solito si associa ai fiori — eppure funziona, perché racconta un approccio preciso: creare con metodo, con visione, ogni giorno. 4.9 su Google dice che il risultato si vede.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la vostra filosofia floreale, come nascono le vostre composizioni e cosa vi ha portato a scegliere questo percorso a Bologna.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  // ── PALESTRE ──
+  {
+    id: "time4fit",
+    nome: "Time4Fit Bologna",
+    cat: "Centro fitness · Via de' Carracci · Bologna",
+    voto: 4.7,
+    rec: 1567,
+    ind: "Via de' Carracci, 6 — Bologna",
+    tel: "+39 051 018 5040",
+    web: "https://www.time4fit.it/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> time4fit.it<br><em style="font-size:.81rem;color:#555">1.567 recensioni con 4.7 di media — tra le palestre più recensite di Bologna. Struttura locale con brand identitario proprio.</em>`,
+    titolare: "Da verificare",
+    desc: "Centro fitness molto apprezzato a Bologna con oltre 1.500 recensioni. Sito web proprio e brand identity consolidata. Una delle palestre più recensite della città.",
+    pod: "Caldo",
+    pod_note: "1.567 recensioni 4.7 — palestra di riferimento a Bologna. Brand locale forte, non catena. Storie di trasformazione e comunità.",
+    email_oggetto: "Fenomenale Podcast — Time4Fit: 1.500 bolognesi vi scelgono ogni giorno",
+    email_corpo: `Oggetto: Fenomenale Podcast — Time4Fit: 1.500 bolognesi vi scelgono ogni giorno
+
+Gentile team di Time4Fit,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+1.567 recensioni con 4.7 di media: siete una delle palestre più recensite di Bologna. Dietro questi numeri ci sono migliaia di persone che hanno cambiato qualcosa nella loro vita passando da voi. Questa è una storia.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la filosofia di Time4Fit, cosa vi distingue dalle grandi catene e come avete costruito una community così grande.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
+  {
+    id: "sana-health-fitness",
+    nome: "Sana Health & Fitness",
+    cat: "Centro fitness · Via Boldrini · Bologna",
+    voto: 4.8,
+    rec: 106,
+    ind: "Via Cesare Boldrini, 14p — Bologna",
+    tel: "+39 347 557 7525",
+    web: "https://www.sanahf.it/",
+    email_contatto: "Da verificare sul sito",
+    social: `<span class="social-tag">🌐 Sito web</span> sanahf.it<br><em style="font-size:.81rem;color:#555">4.8 su 106 recensioni. Centro fitness con approccio wellness. Nome che evoca salute e benessere olistico.</em>`,
+    titolare: "Da verificare",
+    desc: "Centro fitness e wellness nel centro di Bologna con approccio olistico alla salute. Rating 4.8 su 106 recensioni. Il nome 'Sana' evoca benessere fisico e mentale.",
+    pod: "Caldo",
+    pod_note: "Approccio wellness differenziante, sito web curato, rating alto. Storia di un centro che va oltre la palestra tradizionale.",
+    email_oggetto: "Fenomenale Podcast — Sana Health & Fitness: quando il fitness diventa benessere",
+    email_corpo: `Oggetto: Fenomenale Podcast — Sana Health & Fitness: quando il fitness diventa benessere
+
+Gentile team di Sana Health & Fitness,
+
+mi chiamo Marco Abbruzzese, creatore di Fenomenale Podcast e vicepresidente di FenImprese Bologna.
+
+"Sana" non è solo un nome — è una filosofia. 4.8 su 106 recensioni dice che a Bologna le persone cercano qualcosa di più di una palestra tradizionale, e voi lo avete capito.
+
+Vi invito a una puntata gratuita di Fenomenale Podcast: 15 minuti per raccontare la vostra visione del benessere, cosa differenzia Sana dagli altri centri e cosa vi ha portato a costruire questo progetto.
+
+Nessun costo. Solo la vostra storia.
+
+Marco Abbruzzese
+Fenomenale Podcast | Vicepresidente FenImprese Bologna
+marcoabbruzzese1980@gmail.com`
+  },
   {
     id: "nonna-cesira",
     nome: "Pasta Fresca Nonna Cesira",
@@ -805,7 +1282,7 @@ function salvaStato() {
   localStorage.setItem(STORE_KEY, JSON.stringify(stato));
 }
 function getStato(id) {
-  return stato[id] || { inviata: false, data: "" };
+  return stato[id] || { inviata: false, data: "", chiamata: false, data_chiam: "" };
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -833,6 +1310,9 @@ function renderLista() {
     const mailBadge = s.inviata
       ? `<span class="badge-mail mail-si">✅ Inviata${s.data ? " "+s.data : ""}</span>`
       : `<span class="badge-mail mail-no">⏳ Da inviare</span>`;
+    const chiamBadge = s.chiamata
+      ? `<span class="badge-mail chiam-si">📞 Fatta${s.data_chiam ? " "+s.data_chiam : ""}</span>`
+      : `<span class="badge-mail chiam-no">📵 Da fare</span>`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td class="num hide-mob" style="color:#999;font-size:.8rem">${i+1}</td>
@@ -842,6 +1322,7 @@ function renderLista() {
       <td class="rec hide-mob">${a.rec.toLocaleString('it-IT')}</td>
       <td><span class="badge-pod ${a.pod.toLowerCase()}">${a.pod}</span></td>
       <td class="mail-cell">${mailBadge}</td>
+      <td class="mail-cell hide-mob">${chiamBadge}</td>
     `;
     tr.addEventListener("click", () => apriDettaglio(a.id));
     tbody.appendChild(tr);
@@ -849,9 +1330,11 @@ function renderLista() {
 
   // stats header
   const totInviate = ATTIVITA.filter(a => getStato(a.id).inviata).length;
-  document.getElementById("stat-tot").textContent = ATTIVITA.length;
-  document.getElementById("stat-inv").textContent = totInviate;
-  document.getElementById("stat-da").textContent  = ATTIVITA.length - totInviate;
+  const totChiamate = ATTIVITA.filter(a => getStato(a.id).chiamata).length;
+  document.getElementById("stat-tot").textContent   = ATTIVITA.length;
+  document.getElementById("stat-inv").textContent   = totInviate;
+  document.getElementById("stat-chiam").textContent = totChiamate;
+  document.getElementById("stat-da").textContent    = ATTIVITA.length - Math.max(totInviate, totChiamate);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -882,8 +1365,9 @@ function apriDettaglio(id) {
   pb.className = "badge-pod " + a.pod.toLowerCase();
   document.getElementById("email-testo").textContent = a.email_corpo;
 
-  // stato mail
+  // stato mail e chiamata
   aggiornaBoxMail(s);
+  aggiornaBoxChiamata(s);
 
   // chiudi email se era aperta
   const eb = document.getElementById("email-det");
@@ -924,16 +1408,54 @@ function formatData(d) {
 
 function segnaInviata() {
   const data = document.getElementById("mail-data").value;
-  stato[idCorrente] = { inviata: true, data: data };
+  const s = getStato(idCorrente);
+  stato[idCorrente] = { ...s, inviata: true, data: data };
   salvaStato();
   aggiornaBoxMail(getStato(idCorrente));
   renderLista();
 }
 
 function annullaInvio() {
-  stato[idCorrente] = { inviata: false, data: "" };
+  const s = getStato(idCorrente);
+  stato[idCorrente] = { ...s, inviata: false, data: "" };
   salvaStato();
   aggiornaBoxMail(getStato(idCorrente));
+  renderLista();
+}
+
+function aggiornaBoxChiamata(s) {
+  const box = document.getElementById("chiam-box");
+  const nf  = document.getElementById("chiam-non-fatta");
+  const gf  = document.getElementById("chiam-gia-fatta");
+  if (s.chiamata) {
+    box.classList.add("inviata");
+    nf.style.display = "none";
+    gf.style.display = "block";
+    document.getElementById("chiam-data-display").textContent =
+      s.data_chiam ? formatData(s.data_chiam) : "(data non inserita)";
+  } else {
+    box.classList.remove("inviata");
+    nf.style.display = "block";
+    gf.style.display = "none";
+    const oggi = new Date().toISOString().slice(0,10);
+    document.getElementById("chiam-data").value = oggi;
+  }
+}
+
+function segnaChiamata() {
+  const data = document.getElementById("chiam-data").value;
+  const s = getStato(idCorrente);
+  stato[idCorrente] = { ...s, chiamata: true, data_chiam: data };
+  salvaStato();
+  aggiornaBoxChiamata(getStato(idCorrente));
+  renderLista();
+}
+
+function annullaChiamata() {
+  const s = getStato(idCorrente);
+  stato[idCorrente] = { ...s, chiamata: false, data_chiam: "" };
+  salvaStato();
+  aggiornaBoxChiamata(getStato(idCorrente));
   renderLista();
 }
 
